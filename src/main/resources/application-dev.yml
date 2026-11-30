@@ -1,0 +1,23 @@
+# Development defaults ONLY. Never reuse these values in production.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/dev-seed
+    # DEV ONLY. The dev seed is version 1000, so on a database that already ran it, every NEW migration (V9, V10, ...) is "lower
+    # than the latest applied" and Flyway refuses to start ("Detected resolved migration not applied"). out-of-order lets it apply them.
+    # Never set this in production: there the database has no seed and migrations always run in order.
+    out-of-order: true
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/bikerental?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:bikerental}
+    password: ${DB_PASSWORD:bikerental_dev}
+  rabbitmq:
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+app:
+  auth:
+    log-links: true        # DEV ONLY: prints reset/verify links in the log so you can test without an email provider
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}
+logging:
+  level:
+    com.business.bikerental: DEBUG

@@ -1,0 +1,9 @@
+# Production: every secret MUST come from the environment. No defaults.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+logging:
+  level:
+    root: INFO

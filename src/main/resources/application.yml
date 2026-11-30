@@ -1,0 +1,92 @@
+spring:
+  application:
+    name: bikerental
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev,local}
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/bikerental?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      minimum-idle: 5
+      connection-timeout: 5000
+      max-lifetime: 1500000
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none          # schema is owned by Flyway only
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC      # all timestamps stored in UTC
+          batch_size: 50
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  cache:
+    type: redis
+    redis:
+      time-to-live: 10m
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME}
+    password: ${RABBITMQ_PASSWORD}
+
+server:
+  port: 8080
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  public-base-url: ${APP_BASE_URL:http://localhost:5173}     # used in email links
+  storage:
+    dir: ${STORAGE_DIR:./uploads}      # uploaded bike photos; mount as a volume + back up in production
+  jwt:
+    secret: ${JWT_SECRET}
+    access-ttl-minutes: 15
+    refresh-ttl-days: 14
+  bootstrap:                          # first owner account; real values live in application-local.yml / environment
+    admin-email: ${ADMIN_EMAIL:}
+    admin-password: ${ADMIN_PASSWORD:}
+    admin-phone: ${ADMIN_PHONE:}
+  notifications:
+    # WhatsApp Cloud API (templates: docs/WHATSAPP_TEMPLATES.md). Token must be a PERMANENT System User token.
+    twilio-account-sid: ${TWILIO_ACCOUNT_SID:}
+    twilio-auth-token: ${TWILIO_AUTH_TOKEN:}
+    twilio-whatsapp-from: ${TWILIO_WHATSAPP_FROM:whatsapp:+14155238886}   # sandbox number
+    
+    # Email route 1 - Resend (needs a domain verified in Resend; its test sender only reaches your own address)
+    resend-api-key: ${RESEND_API_KEY:}
+    email-from: ${EMAIL_FROM:}
+    # Email route 2 - SMTP, e.g. Gmail with an App Password. Used instead of Resend when username+password are set.
+    smtp-host: ${SMTP_HOST:smtp.gmail.com}
+    smtp-port: ${SMTP_PORT:587}
+    smtp-username: ${SMTP_USERNAME:}
+    smtp-password: ${SMTP_PASSWORD:}
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
