@@ -12,7 +12,8 @@ public record NotificationProperties(String whatsappPhoneNumberId, String whatsa
         String whatsappApiVersion,
         String twilioAccountSid, String twilioAuthToken, String twilioWhatsappFrom,   // NEW
         String resendApiKey, String emailFrom,
-        String smtpHost, Integer smtpPort, String smtpUsername, String smtpPassword) {
+        String smtpHost, Integer smtpPort, String smtpUsername, String smtpPassword,
+        String brevoApiKey, String brevoSenderEmail) {
     static boolean has(String s) { return s != null && !s.isBlank(); }
 
     /** Graph API version, e.g. "v25.0". Falls back to a current one if blank. */

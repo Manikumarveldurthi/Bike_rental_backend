@@ -59,6 +59,11 @@ management:
         enabled: true
 
 app:
+  cloudinary:
+    cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+    api-key: ${CLOUDINARY_API_KEY:}
+    api-secret: ${CLOUDINARY_API_SECRET:}
+    folder: ${CLOUDINARY_FOLDER:pondy-rides}	
   public-base-url: ${APP_BASE_URL:https://bikerental-kappa.vercel.app/}     # used in email links
   storage:
     dir: ${STORAGE_DIR:./uploads}      # uploaded bike photos; mount as a volume + back up in production
@@ -84,6 +89,8 @@ app:
     smtp-port: ${SMTP_PORT:587}
     smtp-username: ${SMTP_USERNAME:}
     smtp-password: ${SMTP_PASSWORD:}
+    brevo-api-key: ${BREVO_API_KEY:}
+    brevo-sender-email: ${BREVO_SENDER_EMAIL:}
   razorpay:
     key-id: ${RAZORPAY_KEY_ID:}
     key-secret: ${RAZORPAY_KEY_SECRET:}

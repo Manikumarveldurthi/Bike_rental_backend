@@ -32,6 +32,13 @@ final class JsonHttp {
                 .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body))).build();
         return handle(mapper, CLIENT.send(req, HttpResponse.BodyHandlers.ofString()));
     }
+    
+    static JsonNode postWithHeader(ObjectMapper mapper, String url, String headerName, String headerValue, Object body) throws Exception {
+        HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(15))
+                .header(headerName, headerValue).header("Content-Type", "application/json").header("Accept", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body))).build();
+        return handle(mapper, CLIENT.send(req, HttpResponse.BodyHandlers.ofString()));
+    }
 
     /** multipart/form-data upload (WhatsApp media). The caller builds the body bytes with the same boundary. */
     static JsonNode postMultipart(ObjectMapper mapper, String url, String bearer, String boundary, byte[] body) throws Exception {

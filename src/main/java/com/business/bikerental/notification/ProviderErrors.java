@@ -27,6 +27,21 @@ final class ProviderErrors {
         }
         return r;
     }
+    
+    static String brevo(String raw) {
+        String r = raw == null ? "" : raw;
+        String lower = r.toLowerCase();
+        if (r.startsWith("HTTP 401") || lower.contains("key not found") || lower.contains("unauthorized")) {
+            return "Brevo rejected the API key: check BREVO_API_KEY (it must be an API key starting with xkeysib-, not an SMTP key). | " + shorten(r);
+        }
+        if (lower.contains("sender") && (lower.contains("not valid") || lower.contains("invalid") || lower.contains("not verified"))) {
+            return "Brevo does not accept this sender: BREVO_SENDER_EMAIL must be an address you verified under Brevo > Senders. | " + shorten(r);
+        }
+        if (lower.contains("not enabled") || lower.contains("account is not activated") || lower.contains("permission")) {
+            return "Brevo has not activated sending for this account yet: finish the account validation in Brevo. | " + shorten(r);
+        }
+        return r;
+    }
 
     static String whatsapp(String raw) {
         String r = raw == null ? "" : raw;

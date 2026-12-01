@@ -23,19 +23,21 @@ public class EmailChannel implements NotificationChannel {
     private final NotificationProperties props;
     private final ObjectMapper mapper;
     private final SmtpMailer smtp;
+    private final BrevoMailer brevo;
     private final InvoiceAttachment invoices;
 
-    public EmailChannel(NotificationProperties props, ObjectMapper mapper, SmtpMailer smtp, InvoiceAttachment invoices) {
+    public EmailChannel(NotificationProperties props, ObjectMapper mapper, SmtpMailer smtp, BrevoMailer brevo, InvoiceAttachment invoices) {
         this.props = props;
         this.mapper = mapper;
         this.smtp = smtp;
+        this.brevo = brevo;
         this.invoices = invoices;
     }
 
     @Override public String name() { return "EMAIL"; }
 
     @Override public boolean configured() {
-        return smtp.configured() || (NotificationProperties.has(props.resendApiKey()) && NotificationProperties.has(props.emailFrom()));
+    	return brevo.configured() || smtp.configured() || (NotificationProperties.has(props.resendApiKey()) && NotificationProperties.has(props.emailFrom()));
     }
 
     @Override
@@ -44,6 +46,7 @@ public class EmailChannel implements NotificationChannel {
         String text = MessageRenderer.render(type.body(), vars);
         InvoiceAttachment.Pdf pdf = type.emailInvoice() ? invoiceOrNull(vars.get("reference")) : null;
 
+        if (brevo.configured()) return brevo.send(recipient, subject, text, pdf);
         if (smtp.configured()) return smtp.send(recipient, subject, text, pdf);
 
         Map<String, Object> body = new LinkedHashMap<>();
